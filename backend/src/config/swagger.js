@@ -46,5 +46,58 @@ export const swaggerSpec = {
         },
       },
     },
+    '/api/auth/signup': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Register a new fan account',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'password', 'name'],
+                properties: {
+                  email: { type: 'string', format: 'email' },
+                  password: { type: 'string', minLength: 8 },
+                  name: { type: 'string', minLength: 2 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Returns { token, user } and sets HttpOnly refresh cookie' },
+          400: { description: 'Validation error' },
+          409: { description: 'Email already registered' },
+        },
+      },
+    },
+    '/api/auth/login': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Authenticate user and issue access + refresh tokens',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'password'],
+                properties: {
+                  email: { type: 'string', format: 'email' },
+                  password: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Returns { token, user } and sets HttpOnly refresh cookie' },
+          401: { description: 'Invalid credentials' },
+          403: { description: 'Account restricted or banned' },
+        },
+      },
+    },
   },
 };

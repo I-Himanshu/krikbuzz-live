@@ -41,3 +41,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/config/logger.js`, `backend/src/config/swagger.js`, `backend/src/utils/AppError.js`, `backend/src/middleware/errorHandler.js`, `backend/src/middleware/validate.js`, `backend/src/app.js`, `backend/src/server.js`, `backend/tests/health.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 4 HTTP tests in `backend/tests/health.test.js` covering health contract, OpenAPI spec, 404 JSON, and error mapping.
 - **Walkthrough notes:** `createApp()` is separated from `server.js` so Supertest can spin up the Express app cleanly without binding a port. Logging drops to `silent` in test mode to keep CI output clean.
+
+## T05 — Signup and login auth (2026-12-21)
+- **Branch:** `feat/T05-auth-signup-login`
+- **What we did:** Implemented `POST /api/auth/signup` and `POST /api/auth/login` returning `{ token, user }` with `bcryptjs` password hashing (cost 10), 15m JWT access token, and 7d opaque refresh token hashed (SHA-256) in `sessions` and sent as an HttpOnly cookie. Enforced `role: 'fan'` on signup and blocked restricted/banned accounts on login. Updated Swagger docs.
+- **Why:** Satisfies the fixed hackathon auth contract while laying the session-family foundation for refresh rotation and reuse detection in T06.
+- **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/modules/auth/{token.utils,auth.validation,auth.service,auth.controller,auth.routes}.js`, `backend/src/app.js`, `backend/src/server.js`, `backend/src/config/swagger.js`, `backend/tests/auth.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 5 API tests in `backend/tests/auth.test.js` (signup success + ignores client `role`, duplicate email 409, invalid input 400, login success & wrong password 401, restricted user 403).
+- **Walkthrough notes:** Refresh tokens are stored only as SHA-256 hashes in MongoDB so a DB leak never exposes active refresh tokens. `SameSite=None; Secure` is used in production so cross-origin frontend static hosting can send the cookie.

@@ -11,7 +11,7 @@ async function start() {
   await mongoose.connect(env.MONGODB_URI);
   logger.info('Connected to MongoDB');
 
-  const app = createApp({ logger, corsOrigin: env.CORS_ORIGIN });
+  const app = createApp({ logger, corsOrigin: env.CORS_ORIGIN, env });
   const server = http.createServer(app);
 
   server.listen(env.PORT, () => {

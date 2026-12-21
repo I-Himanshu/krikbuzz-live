@@ -7,6 +7,7 @@ import swaggerUi from 'swagger-ui-express';
 import { createLogger } from './config/logger.js';
 import { swaggerSpec } from './config/swagger.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
 
 export function createApp(options = {}) {
   const app = express();
@@ -40,6 +41,10 @@ export function createApp(options = {}) {
     res.json(swaggerSpec);
   });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+  if (options.env) {
+    app.use('/api/auth', createAuthRouter(options.env, options.authService));
+  }
 
   if (options.registerRoutes) {
     options.registerRoutes(app);
