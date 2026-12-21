@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
 import { createInMemoryEventBus } from './modules/realtime/eventBus.js';
+import { createReplayHandler } from './modules/realtime/replayHandler.js';
 import { createWsHub } from './modules/realtime/wsHub.js';
 import { createSimulatorManager } from './modules/simulator/manager.js';
 
@@ -19,7 +20,12 @@ async function start() {
 
   const app = createApp({ logger, corsOrigin: env.CORS_ORIGIN, env, simulatorManager, eventBus });
   const server = http.createServer(app);
-  const wsHub = createWsHub({ server, eventBus, logger });
+  const wsHub = createWsHub({
+    server,
+    eventBus,
+    onConnectReplay: createReplayHandler(),
+    logger,
+  });
 
   server.listen(env.PORT, async () => {
     logger.info({ port: env.PORT }, 'Krikbuzz Live server listening');
