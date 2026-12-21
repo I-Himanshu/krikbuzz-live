@@ -33,3 +33,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/seed/data.js`, `backend/src/seed/seedDatabase.js`, `backend/src/seed/runSeed.js`, `backend/tests/seed.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 2 integration tests verifying seeded counts, all formats, `demo` playing XIs, hashed admin password, and idempotency on repeat runs.
 - **Walkthrough notes:** Repeat runs upsert reference data and skip existing matches so live simulator state is never clobbered. Admin password is read exclusively from `SEED_ADMIN_PASSWORD` / function options and never hardcoded in source.
+
+## T04 — Health endpoint, error handler, logging, Swagger (2026-12-21)
+- **Branch:** `feat/T04-health-swagger`
+- **What we did:** Created `createApp()` Express factory with Helmet, CORS allow-list, JSON parser, cookie parser, Pino HTTP logger (redacting auth headers/cookies/passwords), `GET /api/health` returning exact `{ status: 'ok' }`, Swagger UI at `/api/docs` (`/api/docs.json`), `AppError` + `asyncHandler`, Zod `validate()` middleware, central error handler (`AppError`, Zod, Mongoose validation/cast/11000, malformed JSON), and `src/server.js` graceful bootstrap/shutdown.
+- **Why:** Centralizes cross-cutting security, logging, validation, and error formatting once so every module stays short and consistent.
+- **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/config/logger.js`, `backend/src/config/swagger.js`, `backend/src/utils/AppError.js`, `backend/src/middleware/errorHandler.js`, `backend/src/middleware/validate.js`, `backend/src/app.js`, `backend/src/server.js`, `backend/tests/health.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 HTTP tests in `backend/tests/health.test.js` covering health contract, OpenAPI spec, 404 JSON, and error mapping.
+- **Walkthrough notes:** `createApp()` is separated from `server.js` so Supertest can spin up the Express app cleanly without binding a port. Logging drops to `silent` in test mode to keep CI output clean.

@@ -1,0 +1,52 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import pinoHttp from 'pino-http';
+import swaggerUi from 'swagger-ui-express';
+import { createLogger } from './config/logger.js';
+import { swaggerSpec } from './config/swagger.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+
+export function createApp(options = {}) {
+  const app = express();
+  const logger = options.logger || createLogger();
+  const allowedOrigins = (options.corsOrigin || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
+  app.use(pinoHttp({ logger }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  app.get('/api/docs.json', (_req, res) => {
+    res.json(swaggerSpec);
+  });
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+  if (options.registerRoutes) {
+    options.registerRoutes(app);
+  }
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
