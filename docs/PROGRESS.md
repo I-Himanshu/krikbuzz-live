@@ -7,7 +7,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [ ] T00b Deploy workflow (CD) with smoke test; finish after hosting decision P1 (Render backend hook added; frontend host & live secrets TODO)
 - [x] T01 Repo setup: folders, ESLint, Prettier, test runner, .env.example, docs files — 2026-12-21, `feat/T01-repo-setup`
 - [x] T02 Data models and indexes (users, sessions, teams, players, matches, balls, predictions, chats) — 2026-12-21, `feat/T02-data-models`
-- [ ] T03 Seed script: teams, players, tournaments, catalogue matches, first admin
+- [x] T03 Seed script: teams, players, tournaments, catalogue matches, first admin — 2026-12-21, `feat/T03-seed-script`
 - [ ] T04 GET /api/health, central error handler, logging, Swagger setup
 - [ ] T05 Signup and login with { token, user }, bcrypt, access token
 - [ ] T06 Refresh rotation, reuse detection, logout, session list and revoke

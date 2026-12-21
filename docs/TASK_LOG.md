@@ -25,3 +25,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** 17 model files under `backend/src/modules/`, `backend/src/modules/models.js`, `backend/tests/models.test.js`, `ARCHITECTURE.md`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`, `docs/DECISIONS.md`.
 - **Tests added:** 5 integration tests in `backend/tests/models.test.js` verifying unique indexes and `User.toPublicJSON()` hiding `passwordHash` against `mongodb-memory-server`.
 - **Walkthrough notes:** `match.slug` allows referencing the endless match as `demo` in URLs while keeping MongoDB ObjectIds for internal refs. `Session.expiresAt` uses a MongoDB TTL index (`expireAfterSeconds: 0`) so expired sessions auto-clean. `over` is stored 0-based to align cleanly with `x.y` cricket notation.
+
+## T03 — Seed script: catalogue, demo match, first admin (2026-12-21)
+- **Branch:** `feat/T03-seed-script`
+- **What we did:** Created idempotent seed script covering all PRD formats (`T20I`, `T20`, `ODI`, `Test`, `The Hundred`) and competitions (international, domestic, IPL, WPL, BBL, PSL, The Hundred), 15 teams, real player profiles with attributes and seeded career stats, 9 catalogue matches including always-live `demo` (11-player XIs), and first admin from env vars using `bcryptjs`.
+- **Why:** Provides immediate rich data for development, live demos, simulator testing, and grounded historical Ask-the-match queries while ensuring admins are never created via public signup.
+- **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/seed/data.js`, `backend/src/seed/seedDatabase.js`, `backend/src/seed/runSeed.js`, `backend/tests/seed.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 2 integration tests verifying seeded counts, all formats, `demo` playing XIs, hashed admin password, and idempotency on repeat runs.
+- **Walkthrough notes:** Repeat runs upsert reference data and skip existing matches so live simulator state is never clobbered. Admin password is read exclusively from `SEED_ADMIN_PASSWORD` / function options and never hardcoded in source.
