@@ -144,5 +144,39 @@ export const swaggerSpec = {
         },
       },
     },
+    '/api/me': {
+      get: {
+        tags: ['Profile'],
+        summary: 'Get authenticated user profile',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Returns { user }' },
+          401: { description: 'Unauthorized' },
+        },
+      },
+      patch: {
+        tags: ['Profile'],
+        summary: 'Update authenticated user profile fields',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Updated { user }' },
+          400: { description: 'Validation error' },
+          409: { description: 'Username already taken' },
+        },
+      },
+    },
+    '/api/admin/users/{id}/role': {
+      patch: {
+        tags: ['Admin'],
+        summary: 'Promote or change a user role (admin only)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Updated { user }' },
+          403: { description: 'Admin role required' },
+          404: { description: 'User not found' },
+        },
+      },
+    },
   },
 };
