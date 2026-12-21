@@ -29,5 +29,44 @@ export function createAuthController(authService, env) {
     res.status(200).json({ token: result.token, user: result.user });
   });
 
-  return { signup, login };
+  const refresh = asyncHandler(async (req, res) => {
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    try {
+      const result = await authService.refresh(rawToken, requestMeta(req));
+      res.cookie(
+        REFRESH_COOKIE_NAME,
+        result.refreshToken,
+        getRefreshCookieOptions(env, result.refreshTtlMs),
+      );
+      res.status(200).json({ token: result.token, user: result.user });
+    } catch (err) {
+      res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions(env, 0));
+      throw err;
+    }
+  });
+
+  const logout = asyncHandler(async (req, res) => {
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    await authService.logout(rawToken);
+    res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions(env, 0));
+    res.status(200).json({ ok: true });
+  });
+
+  const logoutAll = asyncHandler(async (req, res) => {
+    await authService.revokeAllForUser(req.user._id);
+    res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions(env, 0));
+    res.status(200).json({ ok: true });
+  });
+
+  const listSessions = asyncHandler(async (req, res) => {
+    const sessions = await authService.listSessions(req.user._id);
+    res.status(200).json({ sessions });
+  });
+
+  const revokeSession = asyncHandler(async (req, res) => {
+    const session = await authService.revokeSession(req.user._id, req.params.sessionId);
+    res.status(200).json({ ok: true, session });
+  });
+
+  return { signup, login, refresh, logout, logoutAll, listSessions, revokeSession };
 }
