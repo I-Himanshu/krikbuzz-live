@@ -56,3 +56,4 @@ Status legend: **Confirmed** (approved by developer, final), **Proposed** (needs
 | 2026-12-21 | D02 | GitHub repo name set to `I-Himanshu/krikbuzz-live` (public), `develop` as default branch | Matches product name "Krikbuzz Live"; can rename later if needed | `krikbuzz` | Confirmed |
 | 2026-12-21 | D03 | Node.js `22` LTS pinned in CI and CD workflows | Matches developer's installed runtime (`v22.23.2`) | Node 20 LTS | Confirmed |
 | 2026-12-21 | D04 | Use `workflow_run` trigger in `deploy.yml` watching `CI` completion on `main` pushes | Ensures CD runs strictly after `ci` passes on `main` | Duplicate CI steps inside deploy workflow | Confirmed |
+| 2026-12-21 | D05 | Use Vitest + Supertest + `mongodb-memory-server` for backend tests and Zod for environment validation | Fast ESM-native test runner, real MongoDB semantics in CI with zero secrets, fail-fast env parsing | Jest (extra ESM config), Joi | Confirmed |
