@@ -49,3 +49,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/modules/auth/{token.utils,auth.validation,auth.service,auth.controller,auth.routes}.js`, `backend/src/app.js`, `backend/src/server.js`, `backend/src/config/swagger.js`, `backend/tests/auth.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 5 API tests in `backend/tests/auth.test.js` (signup success + ignores client `role`, duplicate email 409, invalid input 400, login success & wrong password 401, restricted user 403).
 - **Walkthrough notes:** Refresh tokens are stored only as SHA-256 hashes in MongoDB so a DB leak never exposes active refresh tokens. `SameSite=None; Secure` is used in production so cross-origin frontend static hosting can send the cookie.
+
+## T06 — Refresh rotation, reuse detection, sessions (2026-12-21)
+- **Branch:** `feat/T06-refresh-sessions`
+- **What we did:** Added `requireAuth` Bearer JWT middleware (reloads user status from DB so restrictions take effect immediately), `POST /api/auth/refresh` (rotation + family-wide revocation on token reuse), `POST /api/auth/logout`, `POST /api/auth/logout-all`, `GET /api/auth/sessions`, and `DELETE /api/auth/sessions/:sessionId`. Updated Swagger docs.
+- **Why:** Prevents stolen refresh tokens from staying valid while giving fans transparent control over their active devices.
+- **Files changed:** `backend/src/middleware/auth.js`, `backend/src/modules/auth/{auth.service,auth.controller,auth.routes}.js`, `backend/src/config/swagger.js`, `backend/tests/sessions.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 integration tests in `backend/tests/sessions.test.js` (refresh rotation + reuse detection revoking whole family, session listing without hashes + single revoke, 401 without token, logout & logout-all).
+- **Walkthrough notes:** Each rotated session records `replacedByHash` and stays in the same `familyId`. If an old cookie is presented again, all active sessions sharing that `familyId` are revoked immediately and the cookie is cleared.

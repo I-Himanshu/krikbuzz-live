@@ -10,7 +10,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [x] T03 Seed script: teams, players, tournaments, catalogue matches, first admin — 2026-12-21, `feat/T03-seed-script`
 - [x] T04 GET /api/health, central error handler, logging, Swagger setup — 2026-12-21, `feat/T04-health-swagger`
 - [x] T05 Signup and login with { token, user }, bcrypt, access token — 2026-12-21, `feat/T05-auth-signup-login`
-- [ ] T06 Refresh rotation, reuse detection, logout, session list and revoke
+- [x] T06 Refresh rotation, reuse detection, logout, session list and revoke — 2026-12-21, `feat/T06-refresh-sessions`
 - [ ] T07 Role middleware, admin promote endpoint, profile endpoints
 
 ## Day 2: Simulator, feed, realtime
