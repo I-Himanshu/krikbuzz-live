@@ -105,3 +105,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/modules/matches/{matches.routes,catalogue.routes}.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/matches.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 4 integration tests covering filters & archived exclusion, ascending `balls?since=` contract, 404 unknown match, scorecard, and catalogue routes.
 - **Walkthrough notes:** `resolveMatch` allows `/api/matches/demo/balls?since=0` and ObjectId URLs interchangeably.
+
+## T13 — WebSocket hub: rooms, ball messages, heartbeat (2026-12-21)
+- **Branch:** `feat/T13-ws-hub`
+- **What we did:** Installed native `ws`, built `createWsHub()` with per-match rooms bound dynamically to `eventBus` (`match:<id>`), single-pass JSON serialization per broadcast, `presence` updates, 20s heartbeat ping/pong with dead-socket termination, and an `onConnectReplay` hook ready for T14. Wired hub and simulator manager into `server.js`.
+- **Why:** Delivers low-latency native WebSocket fan-out without Socket.IO overhead and avoids wasting memory on empty rooms.
+- **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/modules/realtime/wsHub.js`, `backend/src/server.js`, `backend/tests/wsHub.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 3 integration tests covering room isolation + ball JSON shape, missing `matchId` rejection (`1008`), and live presence counting.
+- **Walkthrough notes:** Each event payload is `JSON.stringify`ed once before looping over sockets in the room — a key step toward efficient fan-out under load.
