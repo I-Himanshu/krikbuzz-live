@@ -178,5 +178,47 @@ export const swaggerSpec = {
         },
       },
     },
+    '/api/matches': {
+      get: {
+        tags: ['Matches'],
+        summary: 'List active matches with optional status, format, tournament filters',
+        parameters: [
+          { name: 'status', in: 'query', schema: { type: 'string' } },
+          { name: 'format', in: 'query', schema: { type: 'string' } },
+          { name: 'tournament', in: 'query', schema: { type: 'string' } },
+        ],
+        responses: { 200: { description: 'Array of matches' } },
+      },
+    },
+    '/api/matches/{id}': {
+      get: {
+        tags: ['Matches'],
+        summary: 'Get full match detail by ObjectId or slug (e.g. demo)',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Match detail' }, 404: { description: 'Not found' } },
+      },
+    },
+    '/api/matches/{id}/balls': {
+      get: {
+        tags: ['Matches'],
+        summary: 'Get balls with seq > since in ascending order',
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'since', in: 'query', schema: { type: 'integer', default: 0 } },
+        ],
+        responses: {
+          200: { description: 'Returns { balls: [...] }' },
+          404: { description: 'Match not found' },
+        },
+      },
+    },
+    '/api/matches/{id}/scorecard': {
+      get: {
+        tags: ['Matches'],
+        summary: 'Get scoreboard snapshot and innings breakdown',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'Scorecard' }, 404: { description: 'Not found' } },
+      },
+    },
   },
 };
