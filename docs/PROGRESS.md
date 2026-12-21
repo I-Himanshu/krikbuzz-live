@@ -15,7 +15,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 
 ## Day 2: Simulator, feed, realtime
 - [x] T08 Scoreboard module: legal balls, overs, run rate, target (unit tested) — 2026-12-21, `feat/T08-scoreboard`
-- [ ] T09 Ball writer with atomic seq and unique index
+- [x] T09 Ball writer with atomic seq and unique index — 2026-12-21, `feat/T09-ball-writer`
 - [ ] T10 Simulator engine: probabilities, phases, extras, wickets, innings end (T20 first)
 - [ ] T11 Simulator manager: many matches, lock, restart safe, demo loop with continuing seq
 - [ ] T12 GET /api/matches, GET /api/matches/:id/balls?since

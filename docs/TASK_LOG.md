@@ -73,3 +73,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/modules/balls/scoreboard.js`, `backend/tests/scoreboard.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 4 unit tests in `backend/tests/scoreboard.test.js`.
 - **Walkthrough notes:** Wides don't increment batter balls faced; no-balls do. Byes/legbyes don't charge the bowler's runs. Run-outs don't credit bowler wickets. `calculateRequiredRate` returns `null` (never `Infinity`) if 0 balls remain or no target is set.
+
+## T09 — Atomic ball writer (2026-12-21)
+- **Branch:** `feat/T09-ball-writer`
+- **What we did:** Added `resolveMatch(idOrSlug)` helper (`demo` slug or ObjectId), `writeBallAtomic()` using `Match.findOneAndUpdate(..., { $inc: { lastSeq: 1 } })` backed by the unique `(matchId, seq)` index, updating `Match.scoreboard` and `Innings` snapshot, and `getBallsSince(matchId, sinceSeq)` with safe clamping.
+- **Why:** Guarantees gap-free, strictly increasing, duplicate-free `seq` per match even under concurrent writes.
+- **Files changed:** `backend/src/modules/matches/matchLookup.js`, `backend/src/modules/balls/ballWriter.js`, `backend/tests/ballWriter.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 3 integration tests covering sequential writes, 10 concurrent writes with unique seq 1..10, negative `since` clamping, and `since > lastSeq`.
+- **Walkthrough notes:** Incrementing `lastSeq` via MongoDB's atomic `findOneAndUpdate` ensures two callers can never claim the same `seq`; the unique index acts as a hard DB safety net.
