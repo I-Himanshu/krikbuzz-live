@@ -129,3 +129,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/modules/simulator/simulate.routes.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/simulate.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 4 integration tests covering 401/403 RBAC, action/field validation, full admin control flow + audit logs, and `demo` keeping `status: 'live'` and monotonic `lastSeq` on reset.
 - **Walkthrough notes:** `demo` stays live with monotonically increasing `lastSeq` even if an admin triggers `reset`, matching PRD C8.
+
+## T16 — WebSocket load test script (50 clients) (2026-12-21)
+- **Branch:** `feat/T16-ws-loadtest`
+- **What we did:** Added reusable `backend/src/scripts/loadtest-ws.js` and `npm run loadtest:ws` supporting `--url`, `--clients`, and `--balls` (for both local testing and T44 live-link verification), measuring per-ball delivery count, duplicates, errors, average spread, and max fan-out latency.
+- **Why:** Verifies the 20-point realtime criterion (50 concurrent clients receiving every ball within 1 second).
+- **Files changed:** `backend/src/scripts/loadtest-ws.js`, `backend/package.json`, `backend/tests/wsLoad.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** `backend/tests/wsLoad.test.js` opening 50 real concurrent WebSocket clients against `createWsHub` and asserting 0 errors, 0 duplicates, and max latency < 1000 ms.
+- **Walkthrough notes:** The script imports cleanly as a module for Vitest and runs as a CLI via `npm run loadtest:ws -- --url=wss://<host>/ws?matchId=demo`.

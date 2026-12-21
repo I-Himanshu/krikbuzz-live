@@ -22,7 +22,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [x] T13 /ws hub: rooms, ball messages, heartbeat — 2026-12-21, `feat/T13-ws-hub`
 - [x] T14 Reconnect replay with buffer and dedupe by seq — 2026-12-21, `feat/T14-ws-replay`
 - [x] T15 POST /api/matches/:id/simulate admin controls — 2026-12-21, `feat/T15-simulate-api`
-- [ ] T16 WebSocket load test script (50 clients, latency report)
+- [x] T16 WebSocket load test script (50 clients, latency report) — 2026-12-21, `feat/T16-ws-loadtest`
 
 ## Day 3: Predictions, chat, first deploy
 - [ ] T17 Prediction API: validation, lock, upsert, unique index
