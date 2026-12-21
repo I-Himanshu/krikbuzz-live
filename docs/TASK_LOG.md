@@ -81,3 +81,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/modules/matches/matchLookup.js`, `backend/src/modules/balls/ballWriter.js`, `backend/tests/ballWriter.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 3 integration tests covering sequential writes, 10 concurrent writes with unique seq 1..10, negative `since` clamping, and `since > lastSeq`.
 - **Walkthrough notes:** Incrementing `lastSeq` via MongoDB's atomic `findOneAndUpdate` ensures two callers can never claim the same `seq`; the unique index acts as a hard DB safety net.
+
+## T10 — Simulator engine (T20) (2026-12-21)
+- **Branch:** `feat/T10-simulator-engine`
+- **What we did:** Implemented pure T20 simulator engine (`getPhase`, `buildOutcomeWeights`, `pickDeliveryOutcome`, `resolveCurrentParticipants`, `advanceMatchState`) with player-attribute + pitch + phase + chase-pressure weighting, free-hit protection after no-balls, admin forced actions (`boundary`, `wicket`, `extras`), strike/bowler rotation, and innings/match-end detection.
+- **Why:** Separates cricket simulation rules from timers and DB I/O so outcomes and edge cases can be deterministically unit-tested.
+- **Files changed:** `backend/src/modules/simulator/engine.js`, `backend/tests/simulatorEngine.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 5 unit tests in `backend/tests/simulatorEngine.test.js`.
+- **Walkthrough notes:** Passing an injectable `rng` function makes tests deterministic. Free-hit deliveries lower wicket odds to run-out only and force `wicketType = 'run_out'` when triggered.
