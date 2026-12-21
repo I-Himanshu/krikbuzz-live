@@ -5,13 +5,13 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 ## Day 1: Foundation and auth
 - [x] T00 GitHub setup: public repo, main and develop, branch protection, PR template, CI workflow (lint, format, tests, build, secret scan) — 2026-12-21, `main` (bootstrap)
 - [ ] T00b Deploy workflow (CD) with smoke test; finish after hosting decision P1 (Render backend hook added; frontend host & live secrets TODO)
-- [ ] T01 Repo setup: folders, ESLint, Prettier, test runner, .env.example, docs files
-- [ ] T02 Data models and indexes (users, sessions, teams, players, matches, balls, predictions, chats)
-- [ ] T03 Seed script: teams, players, tournaments, catalogue matches, first admin
-- [ ] T04 GET /api/health, central error handler, logging, Swagger setup
-- [ ] T05 Signup and login with { token, user }, bcrypt, access token
-- [ ] T06 Refresh rotation, reuse detection, logout, session list and revoke
-- [ ] T07 Role middleware, admin promote endpoint, profile endpoints
+- [x] T01 Repo setup: folders, ESLint, Prettier, test runner, .env.example, docs files — 2026-12-21, `feat/T01-repo-setup`
+- [x] T02 Data models and indexes (users, sessions, teams, players, matches, balls, predictions, chats) — 2026-12-21, `feat/T02-data-models`
+- [x] T03 Seed script: teams, players, tournaments, catalogue matches, first admin — 2026-12-21, `feat/T03-seed-script`
+- [x] T04 GET /api/health, central error handler, logging, Swagger setup — 2026-12-21, `feat/T04-health-swagger`
+- [x] T05 Signup and login with { token, user }, bcrypt, access token — 2026-12-21, `feat/T05-auth-signup-login`
+- [x] T06 Refresh rotation, reuse detection, logout, session list and revoke — 2026-12-21, `feat/T06-refresh-sessions`
+- [x] T07 Role middleware, admin promote endpoint, profile endpoints — 2026-12-21, `feat/T07-roles-profile`
 
 ## Day 2: Simulator, feed, realtime
 - [ ] T08 Scoreboard module: legal balls, overs, run rate, target (unit tested)

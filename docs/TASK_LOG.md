@@ -9,3 +9,59 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `.gitignore`, `.env.example`, `README.md`, `.github/pull_request_template.md`, `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, `docs/TASK_LOG.md`, minimal `backend/` and `frontend/` bootstrap packages.
 - **Tests added:** Minimal backend health/smoke unit test so `ci` verifies the test runner end-to-end.
 - **Walkthrough notes:** Only the initial bootstrap commit goes directly to `main`. Every subsequent task runs on a branch from `develop`, opens a PR, waits for the `ci` check, and merges with a merge commit (`--merge`) so individual commits remain visible across the days. `deploy.yml` triggers via `workflow_run` only after `CI` succeeds on a push to `main`.
+
+## T01 — Repo setup: folders, tooling, env validation, test helper (2026-12-21)
+- **Branch:** `feat/T01-repo-setup`
+- **What we did:** Created feature-based module directories for all 11 backend modules (`auth`, `matches`, `simulator`, `balls`, `realtime`, `predictions`, `leaderboards`, `chat`, `moderation`, `ai`, `admin`) and 9 frontend feature folders; installed `mongoose`, `zod`, `dotenv`, `supertest`, and `mongodb-memory-server`; added `vitest.config.js`, reusable in-memory MongoDB test helper (`tests/setup/memoryDb.js`), Zod-validated env parser (`src/config/env.js`), `ARCHITECTURE.md` skeleton, and expanded `.env.example`.
+- **Why:** Establish consistent module boundaries, real MongoDB test support without external secrets, and fail-fast env validation before defining schemas in T02.
+- **Files changed:** `.env.example`, `ARCHITECTURE.md`, `backend/package.json`, `backend/package-lock.json`, `backend/vitest.config.js`, `backend/src/config/env.js`, `backend/src/modules/README.md`, `backend/tests/setup/memoryDb.js`, `backend/tests/setup/memoryDb.test.js`, `backend/tests/env.test.js`, `frontend/src/features/README.md`, `.gitkeep` placeholders, `docs/PROGRESS.md`, `docs/TASK_LOG.md`, `docs/DECISIONS.md`.
+- **Tests added:** 3 unit tests for `parseEnv` (valid defaults, invalid secret rejection, boolean coercion) + 1 integration smoke test for `startMemoryDb` / `stopMemoryDb`.
+- **Walkthrough notes:** `parseEnv` accepts a raw env object so tests never mutate global `process.env`. `memoryDb.js` spins up an isolated MongoDB binary inside CI and local tests so unique indexes and atomic `$inc` queries are tested against real MongoDB behavior instead of mocks.
+
+## T02 — Data models and indexes (2026-12-21)
+- **Branch:** `feat/T02-data-models`
+- **What we did:** Defined all 17 Mongoose models from PRD §7 across feature modules (`users`, `sessions`, `tournaments`, `teams`, `players`, `matches`, `innings`, `balls`, `commentary`, `inningsSummaries`, `predictions`, `predictionResults`, `chats`, `chatReports`, `moderationLogs`, `notifications`, `auditLogs`), added a barrel export (`src/modules/models.js`), enforced unique indexes (`balls` `(matchId, seq)`, `predictions` and `predictionResults` `(matchId, userId, innings, over)`, `commentary` `(matchId, seq, lang)`, `users.email`, `sessions.refreshTokenHash`), and updated `ARCHITECTURE.md` with the schema table.
+- **Why:** Guarantees data integrity against concurrent ball writes, duplicate predictions, duplicate scoring, and refresh token collisions at the database layer.
+- **Files changed:** 17 model files under `backend/src/modules/`, `backend/src/modules/models.js`, `backend/tests/models.test.js`, `ARCHITECTURE.md`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`, `docs/DECISIONS.md`.
+- **Tests added:** 5 integration tests in `backend/tests/models.test.js` verifying unique indexes and `User.toPublicJSON()` hiding `passwordHash` against `mongodb-memory-server`.
+- **Walkthrough notes:** `match.slug` allows referencing the endless match as `demo` in URLs while keeping MongoDB ObjectIds for internal refs. `Session.expiresAt` uses a MongoDB TTL index (`expireAfterSeconds: 0`) so expired sessions auto-clean. `over` is stored 0-based to align cleanly with `x.y` cricket notation.
+
+## T03 — Seed script: catalogue, demo match, first admin (2026-12-21)
+- **Branch:** `feat/T03-seed-script`
+- **What we did:** Created idempotent seed script covering all PRD formats (`T20I`, `T20`, `ODI`, `Test`, `The Hundred`) and competitions (international, domestic, IPL, WPL, BBL, PSL, The Hundred), 15 teams, real player profiles with attributes and seeded career stats, 9 catalogue matches including always-live `demo` (11-player XIs), and first admin from env vars using `bcryptjs`.
+- **Why:** Provides immediate rich data for development, live demos, simulator testing, and grounded historical Ask-the-match queries while ensuring admins are never created via public signup.
+- **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/seed/data.js`, `backend/src/seed/seedDatabase.js`, `backend/src/seed/runSeed.js`, `backend/tests/seed.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 2 integration tests verifying seeded counts, all formats, `demo` playing XIs, hashed admin password, and idempotency on repeat runs.
+- **Walkthrough notes:** Repeat runs upsert reference data and skip existing matches so live simulator state is never clobbered. Admin password is read exclusively from `SEED_ADMIN_PASSWORD` / function options and never hardcoded in source.
+
+## T04 — Health endpoint, error handler, logging, Swagger (2026-12-21)
+- **Branch:** `feat/T04-health-swagger`
+- **What we did:** Created `createApp()` Express factory with Helmet, CORS allow-list, JSON parser, cookie parser, Pino HTTP logger (redacting auth headers/cookies/passwords), `GET /api/health` returning exact `{ status: 'ok' }`, Swagger UI at `/api/docs` (`/api/docs.json`), `AppError` + `asyncHandler`, Zod `validate()` middleware, central error handler (`AppError`, Zod, Mongoose validation/cast/11000, malformed JSON), and `src/server.js` graceful bootstrap/shutdown.
+- **Why:** Centralizes cross-cutting security, logging, validation, and error formatting once so every module stays short and consistent.
+- **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/config/logger.js`, `backend/src/config/swagger.js`, `backend/src/utils/AppError.js`, `backend/src/middleware/errorHandler.js`, `backend/src/middleware/validate.js`, `backend/src/app.js`, `backend/src/server.js`, `backend/tests/health.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 HTTP tests in `backend/tests/health.test.js` covering health contract, OpenAPI spec, 404 JSON, and error mapping.
+- **Walkthrough notes:** `createApp()` is separated from `server.js` so Supertest can spin up the Express app cleanly without binding a port. Logging drops to `silent` in test mode to keep CI output clean.
+
+## T05 — Signup and login auth (2026-12-21)
+- **Branch:** `feat/T05-auth-signup-login`
+- **What we did:** Implemented `POST /api/auth/signup` and `POST /api/auth/login` returning `{ token, user }` with `bcryptjs` password hashing (cost 10), 15m JWT access token, and 7d opaque refresh token hashed (SHA-256) in `sessions` and sent as an HttpOnly cookie. Enforced `role: 'fan'` on signup and blocked restricted/banned accounts on login. Updated Swagger docs.
+- **Why:** Satisfies the fixed hackathon auth contract while laying the session-family foundation for refresh rotation and reuse detection in T06.
+- **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/modules/auth/{token.utils,auth.validation,auth.service,auth.controller,auth.routes}.js`, `backend/src/app.js`, `backend/src/server.js`, `backend/src/config/swagger.js`, `backend/tests/auth.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 5 API tests in `backend/tests/auth.test.js` (signup success + ignores client `role`, duplicate email 409, invalid input 400, login success & wrong password 401, restricted user 403).
+- **Walkthrough notes:** Refresh tokens are stored only as SHA-256 hashes in MongoDB so a DB leak never exposes active refresh tokens. `SameSite=None; Secure` is used in production so cross-origin frontend static hosting can send the cookie.
+
+## T06 — Refresh rotation, reuse detection, sessions (2026-12-21)
+- **Branch:** `feat/T06-refresh-sessions`
+- **What we did:** Added `requireAuth` Bearer JWT middleware (reloads user status from DB so restrictions take effect immediately), `POST /api/auth/refresh` (rotation + family-wide revocation on token reuse), `POST /api/auth/logout`, `POST /api/auth/logout-all`, `GET /api/auth/sessions`, and `DELETE /api/auth/sessions/:sessionId`. Updated Swagger docs.
+- **Why:** Prevents stolen refresh tokens from staying valid while giving fans transparent control over their active devices.
+- **Files changed:** `backend/src/middleware/auth.js`, `backend/src/modules/auth/{auth.service,auth.controller,auth.routes}.js`, `backend/src/config/swagger.js`, `backend/tests/sessions.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 integration tests in `backend/tests/sessions.test.js` (refresh rotation + reuse detection revoking whole family, session listing without hashes + single revoke, 401 without token, logout & logout-all).
+- **Walkthrough notes:** Each rotated session records `replacedByHash` and stays in the same `familyId`. If an old cookie is presented again, all active sessions sharing that `familyId` are revoked immediately and the cookie is cleared.
+
+## T07 — Role middleware, admin promote, profile endpoints (2026-12-21)
+- **Branch:** `feat/T07-roles-profile`
+- **What we did:** Added `requireRole()` middleware, `GET/PATCH /api/me` profile endpoints with unique username validation (supporting all C10 fields), and admin-only `PATCH /api/admin/users/:id/role` with `AuditLog` tracking. Updated Swagger docs and wired routers in `app.js`.
+- **Why:** Completes Day 1 auth/RBAC requirements so fans get `403` on admin routes while admins can manage roles with an audit trail.
+- **Files changed:** `backend/src/middleware/auth.js`, `backend/src/modules/auth/profile.routes.js`, `backend/src/modules/admin/admin.routes.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/profile-roles.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 3 integration tests covering profile GET/PATCH + duplicate username 409, unauthenticated 401 + fan 403 on admin route, and admin role promotion + audit log.
+- **Walkthrough notes:** `requireRole` runs after `requireAuth` and checks `req.user.role` loaded fresh from MongoDB, ensuring demotions or restrictions apply immediately rather than waiting for JWT expiry.
