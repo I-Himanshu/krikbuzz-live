@@ -1,0 +1,87 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Trigger Render backend deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "TODO(T00b/T24): Set RENDER_DEPLOY_HOOK_URL secret in GitHub Actions."
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Deploy frontend
+        # TODO(T00b/T24): Confirm frontend host (Render Static Site, Cloudflare Pages, or Vercel)
+        # and configure its deploy step and secrets here.
+        run: |
+          echo "TODO(T00b/T24): Frontend deploy step pending host selection."
+
+      - name: Wait for backend health check
+        env:
+          SMOKE_API_URL: ${{ secrets.SMOKE_API_URL }}
+        run: |
+          if [ -z "$SMOKE_API_URL" ]; then
+            echo "TODO(T00b/T24): Set SMOKE_API_URL secret (e.g. https://<service>.onrender.com) to run smoke test."
+            exit 0
+          fi
+          for i in $(seq 1 18); do
+            status=$(curl -sS -o /tmp/health.json -w "%{http_code}" "$SMOKE_API_URL/api/health" || true)
+            if [ "$status" = "200" ] && grep -q '"status":"ok"' /tmp/health.json; then
+              echo "Health check passed: $(cat /tmp/health.json)"
+              exit 0
+            fi
+            echo "Attempt $i: HTTP $status, retrying in 10s..."
+            sleep 10
+          done
+          echo "Health check failed."
+          exit 1
+
+      - name: WebSocket smoke test (one ball message)
+        env:
+          SMOKE_WS_URL: ${{ secrets.SMOKE_WS_URL }}
+        run: |
+          if [ -z "$SMOKE_WS_URL" ]; then
+            echo "TODO(T00b/T24): Set SMOKE_WS_URL secret (e.g. wss://<service>.onrender.com/ws?matchId=demo&since=0) to run WS smoke test."
+            exit 0
+          fi
+          node -e '
+            const url = process.env.SMOKE_WS_URL;
+            const ws = new WebSocket(url);
+            const timer = setTimeout(() => { console.error("WS smoke timeout"); process.exit(1); }, 15000);
+            ws.addEventListener("message", (event) => {
+              const msg = JSON.parse(event.data);
+              if (msg.type === "ball" && Number.isInteger(msg.seq)) {
+                console.log("WS smoke passed, seq:", msg.seq);
+                clearTimeout(timer);
+                ws.close();
+                process.exit(0);
+              }
+            });
+            ws.addEventListener("error", (err) => { console.error("WS error", err); clearTimeout(timer); process.exit(1); });
+          '
