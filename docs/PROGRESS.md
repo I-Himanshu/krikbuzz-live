@@ -25,7 +25,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [x] T16 WebSocket load test script (50 clients, latency report) — 2026-12-21, `feat/T16-ws-loadtest`
 
 ## Day 3: Predictions, chat, first deploy
-- [ ] T17 Prediction API: validation, lock, upsert, unique index
+- [x] T17 Prediction API: validation, lock, upsert, unique index — 2026-12-22, `feat/T17-predictions-api`
 - [ ] T18 Over-end scoring (10 / 3 / 0), idempotent, prediction_scored message
 - [ ] T19 Match leaderboard plus global, weekly and daily
 - [ ] T20 Chat API with save and broadcast, replies, delete own

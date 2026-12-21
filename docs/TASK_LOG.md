@@ -137,3 +137,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/scripts/loadtest-ws.js`, `backend/package.json`, `backend/tests/wsLoad.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** `backend/tests/wsLoad.test.js` opening 50 real concurrent WebSocket clients against `createWsHub` and asserting 0 errors, 0 duplicates, and max latency < 1000 ms.
 - **Walkthrough notes:** The script imports cleanly as a module for Vitest and runs as a CLI via `npm run loadtest:ws -- --url=wss://<host>/ws?matchId=demo`.
+
+## T17 — Prediction API with server-side lock (2026-12-22)
+- **Branch:** `feat/T17-predictions-api`
+- **What we did:** Added `POST /api/matches/:id/predictions` (`{ innings, over, bucket }`), `GET /api/matches/:id/predictions/me`, server-side lock checking whether any ball (including wide/no-ball) exists for that over, upsert backed by unique `(matchId, userId, innings, over)`, and Swagger docs.
+- **Why:** Implements the fixed hackathon prediction contract and guarantees fans cannot bet on an over after it starts or create duplicate predictions.
+- **Files changed:** `backend/src/modules/predictions/{predictions.service,predictions.routes}.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/predictions.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 integration tests covering 401/400 validation, upsert replacement, 409 lock even on a wide first ball, and concurrent requests keeping a single doc.
+- **Walkthrough notes:** Locking reads from MongoDB `balls` (server truth), never client timestamps, and counts extras like wides/no-balls as starting the over.
