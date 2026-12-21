@@ -97,3 +97,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/modules/realtime/eventBus.js`, `backend/src/modules/simulator/lock.js`, `backend/src/modules/simulator/manager.js`, `backend/tests/simulatorManager.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 4 integration tests covering lock contention between two managers, failing async hook isolation + event publish, `demo` rollover keeping `seq` monotonic, and restart resume without duplicate `seq`.
 - **Walkthrough notes:** Events publish to both `match:<id>` and `match:<slug>` channels so clients connecting with `matchId=demo` or its ObjectId both receive live updates.
+
+## T12 — Matches & balls?since APIs (2026-12-21)
+- **Branch:** `feat/T12-matches-balls-api`
+- **What we did:** Added `GET /api/matches` (with `status`, `format`, `tournament` filters, excluding `archived` by default per P7), `GET /api/matches/:id`, `GET /api/matches/:id/balls?since=` returning exact `{ balls: [...] }` sorted ascending, `GET /api/matches/:id/scorecard`, plus `/api/tournaments`, `/api/teams`, and `/api/players`. Updated Swagger docs.
+- **Why:** Delivers the core match feed REST contract and catalogue endpoints needed for both WebSocket fallback and frontend views.
+- **Files changed:** `backend/src/modules/matches/{matches.routes,catalogue.routes}.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/matches.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 integration tests covering filters & archived exclusion, ascending `balls?since=` contract, 404 unknown match, scorecard, and catalogue routes.
+- **Walkthrough notes:** `resolveMatch` allows `/api/matches/demo/balls?since=0` and ObjectId URLs interchangeably.

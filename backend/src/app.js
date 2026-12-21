@@ -10,6 +10,8 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createProfileRouter } from './modules/auth/profile.routes.js';
 import { createAdminRouter } from './modules/admin/admin.routes.js';
+import { createMatchesRouter } from './modules/matches/matches.routes.js';
+import { createCatalogueRouter } from './modules/matches/catalogue.routes.js';
 
 export function createApp(options = {}) {
   const app = express();
@@ -49,6 +51,9 @@ export function createApp(options = {}) {
     app.use('/api/me', createProfileRouter(options.env));
     app.use('/api/admin', createAdminRouter(options.env));
   }
+
+  app.use('/api/matches', createMatchesRouter());
+  app.use('/api', createCatalogueRouter());
 
   if (options.registerRoutes) {
     options.registerRoutes(app);
