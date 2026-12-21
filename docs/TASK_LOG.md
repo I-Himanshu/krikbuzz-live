@@ -89,3 +89,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/modules/simulator/engine.js`, `backend/tests/simulatorEngine.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 5 unit tests in `backend/tests/simulatorEngine.test.js`.
 - **Walkthrough notes:** Passing an injectable `rng` function makes tests deterministic. Free-hit deliveries lower wicket odds to run-out only and force `wicketType = 'run_out'` when triggered.
+
+## T11 — Simulator manager & demo loop (2026-12-21)
+- **Branch:** `feat/T11-simulator-manager`
+- **What we did:** Added `eventBus.js` (in-memory pub/sub adapter), `lock.js` (in-process per-match lock), and `SimulatorManager` running independent loops per match, enforcing the fixed ball pipeline (atomic write → publish → async non-blocking hooks), restart-safe resume from `lastSeq`, and infinite `demo` loop rollover with monotonically increasing `seq` and old-loop pruning.
+- **Why:** Allows many independent matches and guarantees no AI/scoring failure or loop rollover can break `seq` ordering or block ball delivery.
+- **Files changed:** `backend/src/modules/realtime/eventBus.js`, `backend/src/modules/simulator/lock.js`, `backend/src/modules/simulator/manager.js`, `backend/tests/simulatorManager.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 integration tests covering lock contention between two managers, failing async hook isolation + event publish, `demo` rollover keeping `seq` monotonic, and restart resume without duplicate `seq`.
+- **Walkthrough notes:** Events publish to both `match:<id>` and `match:<slug>` channels so clients connecting with `matchId=demo` or its ObjectId both receive live updates.
