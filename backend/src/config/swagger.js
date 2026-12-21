@@ -99,5 +99,50 @@ export const swaggerSpec = {
         },
       },
     },
+    '/api/auth/refresh': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Rotate refresh cookie and issue a new access token (with reuse detection)',
+        responses: {
+          200: { description: 'Returns rotated { token, user }' },
+          401: { description: 'Missing, expired, invalid, or reused refresh token' },
+        },
+      },
+    },
+    '/api/auth/logout': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Revoke current refresh session and clear cookie',
+        responses: { 200: { description: 'Logged out' } },
+      },
+    },
+    '/api/auth/logout-all': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Revoke all active sessions for the current user',
+        security: [{ bearerAuth: [] }],
+        responses: { 200: { description: 'All sessions revoked' } },
+      },
+    },
+    '/api/auth/sessions': {
+      get: {
+        tags: ['Auth'],
+        summary: 'List active sessions for the current user',
+        security: [{ bearerAuth: [] }],
+        responses: { 200: { description: 'List of active sessions' } },
+      },
+    },
+    '/api/auth/sessions/{sessionId}': {
+      delete: {
+        tags: ['Auth'],
+        summary: 'Revoke a single active session owned by the current user',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'sessionId', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'Session revoked' },
+          404: { description: 'Session not found' },
+        },
+      },
+    },
   },
 };

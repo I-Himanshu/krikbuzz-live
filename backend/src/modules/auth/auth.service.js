@@ -81,9 +81,106 @@ export function createAuthService(env) {
     return issueSessionAndTokens(user, meta);
   }
 
+  async function refresh(rawRefreshToken, meta = {}) {
+    if (!rawRefreshToken) {
+      throw new AppError(401, 'Refresh token missing', 'REFRESH_MISSING');
+    }
+
+    const tokenHash = hashToken(rawRefreshToken);
+    const session = await Session.findOne({ refreshTokenHash: tokenHash });
+    if (!session) {
+      throw new AppError(401, 'Invalid refresh token', 'REFRESH_INVALID');
+    }
+
+    if (session.revokedAt || session.replacedByHash) {
+      // Reuse of a rotated or revoked refresh token revokes the entire session family.
+      await Session.updateMany(
+        { familyId: session.familyId, revokedAt: null },
+        { $set: { revokedAt: new Date() } },
+      );
+      throw new AppError(
+        401,
+        'Refresh token reuse detected; session family revoked',
+        'TOKEN_REUSE_DETECTED',
+      );
+    }
+
+    if (session.expiresAt.getTime() <= Date.now()) {
+      session.revokedAt = new Date();
+      await session.save();
+      throw new AppError(401, 'Refresh token expired', 'REFRESH_EXPIRED');
+    }
+
+    const user = await User.findById(session.userId);
+    if (!user) {
+      throw new AppError(401, 'User not found', 'REFRESH_INVALID');
+    }
+
+    if (user.status === 'restricted' || user.status === 'banned') {
+      await revokeAllForUser(user._id);
+      throw new AppError(403, `Account is ${user.status}`, 'ACCOUNT_RESTRICTED');
+    }
+
+    const rotated = await issueSessionAndTokens(user, meta, session.familyId);
+    session.revokedAt = new Date();
+    session.replacedByHash = rotated.session.refreshTokenHash;
+    await session.save();
+
+    return rotated;
+  }
+
+  async function logout(rawRefreshToken) {
+    if (!rawRefreshToken) return;
+    const tokenHash = hashToken(rawRefreshToken);
+    await Session.updateOne(
+      { refreshTokenHash: tokenHash, revokedAt: null },
+      { $set: { revokedAt: new Date() } },
+    );
+  }
+
+  async function revokeAllForUser(userId) {
+    await Session.updateMany({ userId, revokedAt: null }, { $set: { revokedAt: new Date() } });
+  }
+
+  async function listSessions(userId) {
+    const sessions = await Session.find({
+      userId,
+      revokedAt: null,
+      expiresAt: { $gt: new Date() },
+    })
+      .sort({ lastActiveAt: -1 })
+      .lean();
+
+    return sessions.map((s) => ({
+      id: s._id.toString(),
+      device: s.device,
+      ip: s.ip,
+      lastActiveAt: s.lastActiveAt,
+      createdAt: s.createdAt,
+      expiresAt: s.expiresAt,
+    }));
+  }
+
+  async function revokeSession(userId, sessionId) {
+    const updated = await Session.findOneAndUpdate(
+      { _id: sessionId, userId, revokedAt: null },
+      { $set: { revokedAt: new Date() } },
+      { returnDocument: 'after' },
+    );
+    if (!updated) {
+      throw new AppError(404, 'Active session not found', 'SESSION_NOT_FOUND');
+    }
+    return { id: updated._id.toString(), revokedAt: updated.revokedAt };
+  }
+
   return {
     signup,
     login,
+    refresh,
+    logout,
+    revokeAllForUser,
+    listSessions,
+    revokeSession,
     issueSessionAndTokens,
     refreshTtlMs,
   };
