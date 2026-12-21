@@ -38,7 +38,25 @@ See [frontend/src/features/README.md](frontend/src/features/README.md).
 
 ## Data Model
 
-*(To be detailed in T02 and finalized in T46.)*
+| Collection | Key Fields & Indexes |
+|---|---|
+| `users` | `email` (unique), `passwordHash`, `role` (`fan`/`admin`), `username` (unique sparse), `warningCount`, `status`, profile fields |
+| `sessions` | `userId`, `familyId`, `refreshTokenHash` (unique), `device`, `lastActiveAt`, `expiresAt` (TTL), `revokedAt`, `replacedByHash` |
+| `tournaments` | `code` (unique), `name`, `format`, `category`, `season` |
+| `teams` | `code` (unique), `name`, `shortName`, `category`, `country`, colors |
+| `players` | `slug` (unique), `teamId`, `teamCode`, `role`, `attributes`, `careerStats` |
+| `matches` | `slug` (unique, includes `demo`), `format`, `status`, `lastSeq`, `demoLoopCount`, `teams`, `simState`, `scoreboard`, `archivedAt` |
+| `innings` | unique `(matchId, loopNumber, inningsNumber)`, runs, wickets, legalBalls, extras, target, status |
+| `balls` | unique `(matchId, seq)`, index `(matchId, innings, over)`, `legal`, `runs`, `extras`, `extraType`, `wicket`, `totals` snapshot |
+| `commentary` | unique `(matchId, seq, lang)`, `text`, `style`, `source`, `validated` |
+| `inningsSummaries` | unique `(matchId, loopNumber, innings)`, `highlights` (3 items), `facts` |
+| `predictions` | unique `(matchId, userId, innings, over)`, `bucket`, `lockedAt`, `scored`, `points` |
+| `predictionResults` | unique `(matchId, userId, innings, over)`, index `(scoredAt, points)`, `predictedBucket`, `actualBucket`, `points` |
+| `chats` | index `(matchId, createdAt)`, `userId`, `text`, `replyTo`, `reactions`, `deleted`, `moderationStatus` |
+| `chatReports` | unique `(chatId, reporterId)`, `reason`, `status` |
+| `moderationLogs` | `userId`, `action`, `reason`, `source`, `actorId`, `createdAt` |
+| `notifications` | `userId`, `matchId`, `type`, `read`, optional Web Push `subscription` |
+| `auditLogs` | `actorId`, `action`, `targetType`, `targetId`, `details` |
 
 ## Key Trade-offs
 

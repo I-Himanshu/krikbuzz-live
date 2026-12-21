@@ -6,7 +6,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [x] T00 GitHub setup: public repo, main and develop, branch protection, PR template, CI workflow (lint, format, tests, build, secret scan) — 2026-12-21, `main` (bootstrap)
 - [ ] T00b Deploy workflow (CD) with smoke test; finish after hosting decision P1 (Render backend hook added; frontend host & live secrets TODO)
 - [x] T01 Repo setup: folders, ESLint, Prettier, test runner, .env.example, docs files — 2026-12-21, `feat/T01-repo-setup`
-- [ ] T02 Data models and indexes (users, sessions, teams, players, matches, balls, predictions, chats)
+- [x] T02 Data models and indexes (users, sessions, teams, players, matches, balls, predictions, chats) — 2026-12-21, `feat/T02-data-models`
 - [ ] T03 Seed script: teams, players, tournaments, catalogue matches, first admin
 - [ ] T04 GET /api/health, central error handler, logging, Swagger setup
 - [ ] T05 Signup and login with { token, user }, bcrypt, access token
