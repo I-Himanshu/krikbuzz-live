@@ -220,5 +220,49 @@ export const swaggerSpec = {
         responses: { 200: { description: 'Scorecard' }, 404: { description: 'Not found' } },
       },
     },
+    '/api/matches/{id}/simulate': {
+      post: {
+        tags: ['Simulator'],
+        summary: 'Control match simulator (admin only)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['action'],
+                properties: {
+                  action: {
+                    type: 'string',
+                    enum: [
+                      'start',
+                      'pause',
+                      'resume',
+                      'speed',
+                      'boundary',
+                      'wicket',
+                      'extras',
+                      'change_innings',
+                      'reset',
+                      'edit_state',
+                    ],
+                  },
+                  intervalMs: { type: 'integer', minimum: 250, maximum: 30000 },
+                  state: { type: 'object' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Updated simulator state' },
+          400: { description: 'Invalid action or input' },
+          401: { description: 'Unauthorized' },
+          403: { description: 'Admin role required' },
+        },
+      },
+    },
   },
 };

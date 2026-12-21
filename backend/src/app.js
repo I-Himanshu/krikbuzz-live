@@ -12,6 +12,7 @@ import { createProfileRouter } from './modules/auth/profile.routes.js';
 import { createAdminRouter } from './modules/admin/admin.routes.js';
 import { createMatchesRouter } from './modules/matches/matches.routes.js';
 import { createCatalogueRouter } from './modules/matches/catalogue.routes.js';
+import { createSimulateRouter } from './modules/simulator/simulate.routes.js';
 
 export function createApp(options = {}) {
   const app = express();
@@ -50,6 +51,7 @@ export function createApp(options = {}) {
     app.use('/api/auth', createAuthRouter(options.env, options.authService));
     app.use('/api/me', createProfileRouter(options.env));
     app.use('/api/admin', createAdminRouter(options.env));
+    app.use('/api/matches', createSimulateRouter(options.env, options.simulatorManager));
   }
 
   app.use('/api/matches', createMatchesRouter());
