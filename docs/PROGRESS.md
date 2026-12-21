@@ -14,7 +14,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [x] T07 Role middleware, admin promote endpoint, profile endpoints — 2026-12-21, `feat/T07-roles-profile`
 
 ## Day 2: Simulator, feed, realtime
-- [ ] T08 Scoreboard module: legal balls, overs, run rate, target (unit tested)
+- [x] T08 Scoreboard module: legal balls, overs, run rate, target (unit tested) — 2026-12-21, `feat/T08-scoreboard`
 - [ ] T09 Ball writer with atomic seq and unique index
 - [ ] T10 Simulator engine: probabilities, phases, extras, wickets, innings end (T20 first)
 - [ ] T11 Simulator manager: many matches, lock, restart safe, demo loop with continuing seq

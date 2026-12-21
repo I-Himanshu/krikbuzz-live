@@ -65,3 +65,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/middleware/auth.js`, `backend/src/modules/auth/profile.routes.js`, `backend/src/modules/admin/admin.routes.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/profile-roles.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 3 integration tests covering profile GET/PATCH + duplicate username 409, unauthenticated 401 + fan 403 on admin route, and admin role promotion + audit log.
 - **Walkthrough notes:** `requireRole` runs after `requireAuth` and checks `req.user.role` loaded fresh from MongoDB, ensuring demotions or restrictions apply immediately rather than waiting for JWT expiry.
+
+## T08 — Scoreboard module (2026-12-21)
+- **Branch:** `feat/T08-scoreboard`
+- **What we did:** Created pure scoreboard calculation module (`formatOvers`, `calculateRunRate`, `calculateRequiredRate`, `createEmptyScoreboard`, `applyBallToScoreboard`) covering legal balls, extras (wides, no-balls, byes, legbyes), batter/bowler lines, run outs, target, and required rate.
+- **Why:** Keeps cricket scoring math isolated, pure, deterministic, and easy to unit-test independently from MongoDB and the simulator.
+- **Files changed:** `backend/src/modules/balls/scoreboard.js`, `backend/tests/scoreboard.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 unit tests in `backend/tests/scoreboard.test.js`.
+- **Walkthrough notes:** Wides don't increment batter balls faced; no-balls do. Byes/legbyes don't charge the bowler's runs. Run-outs don't credit bowler wickets. `calculateRequiredRate` returns `null` (never `Infinity`) if 0 balls remain or no target is set.
