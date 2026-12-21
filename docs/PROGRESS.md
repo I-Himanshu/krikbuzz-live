@@ -19,7 +19,7 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [x] T10 Simulator engine: probabilities, phases, extras, wickets, innings end (T20 first) — 2026-12-21, `feat/T10-simulator-engine`
 - [x] T11 Simulator manager: many matches, lock, restart safe, demo loop with continuing seq — 2026-12-21, `feat/T11-simulator-manager`
 - [x] T12 GET /api/matches, GET /api/matches/:id/balls?since — 2026-12-21, `feat/T12-matches-balls-api`
-- [ ] T13 /ws hub: rooms, ball messages, heartbeat
+- [x] T13 /ws hub: rooms, ball messages, heartbeat — 2026-12-21, `feat/T13-ws-hub`
 - [ ] T14 Reconnect replay with buffer and dedupe by seq
 - [ ] T15 POST /api/matches/:id/simulate admin controls
 - [ ] T16 WebSocket load test script (50 clients, latency report)
