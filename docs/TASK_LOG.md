@@ -113,3 +113,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/package.json`, `backend/package-lock.json`, `backend/src/modules/realtime/wsHub.js`, `backend/src/server.js`, `backend/tests/wsHub.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 3 integration tests covering room isolation + ball JSON shape, missing `matchId` rejection (`1008`), and live presence counting.
 - **Walkthrough notes:** Each event payload is `JSON.stringify`ed once before looping over sockets in the room — a key step toward efficient fan-out under load.
+
+## T14 — WebSocket reconnect replay with buffer and dedupe (2026-12-21)
+- **Branch:** `feat/T14-ws-replay`
+- **What we did:** Added `createReplayHandler()` and `flushBufferedMessages()` implementing the subscribe-first → buffer → DB replay → dedupe flush protocol for `/ws?matchId=<id>&since=<seq>`, and wired it into `server.js`.
+- **Why:** Guarantees zero gaps and zero duplicate ball messages when fans reconnect during active play (20-point realtime walkthrough requirement).
+- **Files changed:** `backend/src/modules/realtime/replayHandler.js`, `backend/src/server.js`, `backend/tests/wsReplay.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 3 tests in `backend/tests/wsReplay.test.js` (pure buffer dedupe unit test, overlapping live-during-replay race test yielding exact `[3,4,5,6]`, negative `since` and `since > lastSeq`).
+- **Walkthrough notes:** The socket joins the room and buffers incoming events *before* running `getBallsSince`. While draining the buffer, any `ball` whose `seq` was already sent during replay is skipped via `sentBallSeqs`.
