@@ -14,15 +14,15 @@ Source of truth: [PRD.md](./PRD.md) (Appendix B). Tick each item when the code, 
 - [x] T07 Role middleware, admin promote endpoint, profile endpoints — 2026-12-21, `feat/T07-roles-profile`
 
 ## Day 2: Simulator, feed, realtime
-- [ ] T08 Scoreboard module: legal balls, overs, run rate, target (unit tested)
-- [ ] T09 Ball writer with atomic seq and unique index
-- [ ] T10 Simulator engine: probabilities, phases, extras, wickets, innings end (T20 first)
-- [ ] T11 Simulator manager: many matches, lock, restart safe, demo loop with continuing seq
-- [ ] T12 GET /api/matches, GET /api/matches/:id/balls?since
-- [ ] T13 /ws hub: rooms, ball messages, heartbeat
-- [ ] T14 Reconnect replay with buffer and dedupe by seq
-- [ ] T15 POST /api/matches/:id/simulate admin controls
-- [ ] T16 WebSocket load test script (50 clients, latency report)
+- [x] T08 Scoreboard module: legal balls, overs, run rate, target (unit tested) — 2026-12-21, `feat/T08-scoreboard`
+- [x] T09 Ball writer with atomic seq and unique index — 2026-12-21, `feat/T09-ball-writer`
+- [x] T10 Simulator engine: probabilities, phases, extras, wickets, innings end (T20 first) — 2026-12-21, `feat/T10-simulator-engine`
+- [x] T11 Simulator manager: many matches, lock, restart safe, demo loop with continuing seq — 2026-12-21, `feat/T11-simulator-manager`
+- [x] T12 GET /api/matches, GET /api/matches/:id/balls?since — 2026-12-21, `feat/T12-matches-balls-api`
+- [x] T13 /ws hub: rooms, ball messages, heartbeat — 2026-12-21, `feat/T13-ws-hub`
+- [x] T14 Reconnect replay with buffer and dedupe by seq — 2026-12-21, `feat/T14-ws-replay`
+- [x] T15 POST /api/matches/:id/simulate admin controls — 2026-12-21, `feat/T15-simulate-api`
+- [x] T16 WebSocket load test script (50 clients, latency report) — 2026-12-21, `feat/T16-ws-loadtest`
 
 ## Day 3: Predictions, chat, first deploy
 - [ ] T17 Prediction API: validation, lock, upsert, unique index
