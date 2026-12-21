@@ -121,3 +121,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/modules/realtime/replayHandler.js`, `backend/src/server.js`, `backend/tests/wsReplay.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 3 tests in `backend/tests/wsReplay.test.js` (pure buffer dedupe unit test, overlapping live-during-replay race test yielding exact `[3,4,5,6]`, negative `since` and `since > lastSeq`).
 - **Walkthrough notes:** The socket joins the room and buffers incoming events *before* running `getBallsSince`. While draining the buffer, any `ball` whose `seq` was already sent during replay is skipped via `sentBallSeqs`.
+
+## T15 — Admin simulate endpoint (2026-12-21)
+- **Branch:** `feat/T15-simulate-api`
+- **What we did:** Added admin-only `POST /api/matches/:id/simulate` supporting `start`, `pause`, `resume`, `speed`, `boundary`, `wicket`, `extras`, `change_innings`, `reset`, and `edit_state` with Zod validation, `AuditLog` entries, and Swagger docs. Wired into `app.js`.
+- **Why:** Satisfies the fixed hackathon admin simulate contract (`403` for fans) and gives live demo control during judging.
+- **Files changed:** `backend/src/modules/simulator/simulate.routes.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/simulate.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 4 integration tests covering 401/403 RBAC, action/field validation, full admin control flow + audit logs, and `demo` keeping `status: 'live'` and monotonic `lastSeq` on reset.
+- **Walkthrough notes:** `demo` stays live with monotonically increasing `lastSeq` even if an admin triggers `reset`, matching PRD C8.
