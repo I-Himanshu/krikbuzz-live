@@ -57,3 +57,11 @@ Running log of completed tasks for the code walkthrough.
 - **Files changed:** `backend/src/middleware/auth.js`, `backend/src/modules/auth/{auth.service,auth.controller,auth.routes}.js`, `backend/src/config/swagger.js`, `backend/tests/sessions.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
 - **Tests added:** 4 integration tests in `backend/tests/sessions.test.js` (refresh rotation + reuse detection revoking whole family, session listing without hashes + single revoke, 401 without token, logout & logout-all).
 - **Walkthrough notes:** Each rotated session records `replacedByHash` and stays in the same `familyId`. If an old cookie is presented again, all active sessions sharing that `familyId` are revoked immediately and the cookie is cleared.
+
+## T07 — Role middleware, admin promote, profile endpoints (2026-12-21)
+- **Branch:** `feat/T07-roles-profile`
+- **What we did:** Added `requireRole()` middleware, `GET/PATCH /api/me` profile endpoints with unique username validation (supporting all C10 fields), and admin-only `PATCH /api/admin/users/:id/role` with `AuditLog` tracking. Updated Swagger docs and wired routers in `app.js`.
+- **Why:** Completes Day 1 auth/RBAC requirements so fans get `403` on admin routes while admins can manage roles with an audit trail.
+- **Files changed:** `backend/src/middleware/auth.js`, `backend/src/modules/auth/profile.routes.js`, `backend/src/modules/admin/admin.routes.js`, `backend/src/app.js`, `backend/src/config/swagger.js`, `backend/tests/profile-roles.test.js`, `docs/PROGRESS.md`, `docs/TASK_LOG.md`.
+- **Tests added:** 3 integration tests covering profile GET/PATCH + duplicate username 409, unauthenticated 401 + fan 403 on admin route, and admin role promotion + audit log.
+- **Walkthrough notes:** `requireRole` runs after `requireAuth` and checks `req.user.role` loaded fresh from MongoDB, ensuring demotions or restrictions apply immediately rather than waiting for JWT expiry.
