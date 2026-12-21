@@ -264,5 +264,35 @@ export const swaggerSpec = {
         },
       },
     },
+    '/api/matches/{id}/predictions': {
+      post: {
+        tags: ['Predictions'],
+        summary: 'Create or replace over runs prediction (locked once over starts)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['innings', 'over', 'bucket'],
+                properties: {
+                  innings: { type: 'integer', minimum: 1 },
+                  over: { type: 'integer', minimum: 0 },
+                  bucket: { type: 'string', enum: ['0-5', '6-10', '11+'] },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Saved prediction' },
+          400: { description: 'Invalid input' },
+          401: { description: 'Unauthorized' },
+          409: { description: 'Over already started (locked)' },
+        },
+      },
+    },
   },
 };

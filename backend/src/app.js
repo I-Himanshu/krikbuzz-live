@@ -13,6 +13,7 @@ import { createAdminRouter } from './modules/admin/admin.routes.js';
 import { createMatchesRouter } from './modules/matches/matches.routes.js';
 import { createCatalogueRouter } from './modules/matches/catalogue.routes.js';
 import { createSimulateRouter } from './modules/simulator/simulate.routes.js';
+import { createPredictionsRouter } from './modules/predictions/predictions.routes.js';
 
 export function createApp(options = {}) {
   const app = express();
@@ -52,6 +53,7 @@ export function createApp(options = {}) {
     app.use('/api/me', createProfileRouter(options.env));
     app.use('/api/admin', createAdminRouter(options.env));
     app.use('/api/matches', createSimulateRouter(options.env, options.simulatorManager));
+    app.use('/api/matches', createPredictionsRouter(options.env));
   }
 
   app.use('/api/matches', createMatchesRouter());
